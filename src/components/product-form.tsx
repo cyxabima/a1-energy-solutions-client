@@ -50,7 +50,6 @@ function ProductFormInner({
   const [categoryId, setCategoryId] = useState(product?.category ?? "")
   const [brandId, setBrandId] = useState(product?.brand ?? "")
   const [unitId, setUnitId] = useState(product?.unit ?? "")
-  const [buyingPrice, setBuyingPrice] = useState(product?.buyingPrice?.toString() ?? "")
   const [ownerId, setOwnerId] = useState(product?.owner ?? "")
   const [owners, setOwners] = useState<User[]>([])
   const [attributeValues, setAttributeValues] = useState<Record<string, string>>({})
@@ -64,14 +63,15 @@ function ProductFormInner({
     fetchBrands().catch(() => {})
     fetchUnits().catch(() => {})
     if (isAdmin) {
-      getUsers({ limit: 100, role: "OWNER" }).then((res) => {
-        setOwners(res.users)
-      }).catch(() => {})
-      getUsers({ limit: 100, role: "ADMIN" }).then((res) => {
-        setOwners((prev) => {
-          const existingIds = new Set(prev.map((u) => u._id))
-          return [...prev, ...res.users.filter((u) => !existingIds.has(u._id))]
-        })
+      Promise.all([
+        getUsers({ limit: 100, role: "OWNER" }),
+        getUsers({ limit: 100, role: "ADMIN" }),
+      ]).then(([ownerRes, adminRes]) => {
+        const merged = new Map<string, User>()
+        for (const u of [...ownerRes.users, ...adminRes.users]) {
+          merged.set(u._id, u)
+        }
+        setOwners(Array.from(merged.values()))
       }).catch(() => {})
     }
   }, [fetchCategories, fetchBrands, fetchUnits, isAdmin])
@@ -139,7 +139,7 @@ function ProductFormInner({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!categoryId || !brandId || !unitId || !buyingPrice) return
+    if (!categoryId || !brandId || !unitId) return
     if (isAdmin && !ownerId) return
 
     const attributes = categoryAttributes.map((attr) => ({
@@ -154,7 +154,6 @@ function ProductFormInner({
           category: categoryId,
           brand: brandId,
           unit: unitId,
-          buyingPrice: Number(buyingPrice),
           attributes,
           ...(isAdmin && { owner: ownerId }),
         })
@@ -164,7 +163,6 @@ function ProductFormInner({
           category: categoryId,
           brand: brandId,
           unit: unitId,
-          buyingPrice: Number(buyingPrice),
           attributes,
           ...(isAdmin && { owner: ownerId }),
         })
@@ -182,7 +180,7 @@ function ProductFormInner({
     .filter((a) => a.required)
     .every((a) => (attributeValues[a.name] ?? "").trim() !== "")
 
-  const canSubmit = categoryId && brandId && unitId && buyingPrice && allRequiredFilled && !isSubmitting && (!isAdmin || !!ownerId)
+  const canSubmit = categoryId && brandId && unitId && allRequiredFilled && !isSubmitting && (!isAdmin || !!ownerId)
 
   return (
     <form onSubmit={handleSubmit}>
@@ -324,18 +322,6 @@ function ProductFormInner({
           </select>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="product-price">Buying Price *</Label>
-          <Input
-            id="product-price"
-            type="number"
-            min="0"
-            step="0.01"
-            placeholder="0.00"
-            value={buyingPrice}
-            onChange={(e) => setBuyingPrice(e.target.value)}
-          />
-        </div>
       </div>
       <DialogFooter>
         <Button type="submit" disabled={!canSubmit}>

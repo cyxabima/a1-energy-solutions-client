@@ -13,7 +13,6 @@ export interface Product {
   brand: string
   unit: string
   owner: string
-  buyingPrice: number
   attributes: ProductAttribute[]
   createdAt: string
   updatedAt: string
@@ -64,7 +63,6 @@ export function createProduct(data: {
   category: string
   brand: string
   unit: string
-  buyingPrice: number
   attributes: ProductAttribute[]
   owner?: string
 }) {
@@ -77,7 +75,6 @@ export function updateProduct(
     category?: string
     brand?: string
     unit?: string
-    buyingPrice?: number
     attributes?: ProductAttribute[]
     owner?: string
   }

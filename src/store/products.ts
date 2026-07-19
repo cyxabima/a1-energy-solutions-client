@@ -13,7 +13,6 @@ interface ProductsState {
     category: string
     brand: string
     unit: string
-    buyingPrice: number
     attributes: ProductAttribute[]
     owner?: string
   }) => Promise<void>
@@ -21,7 +20,6 @@ interface ProductsState {
     category?: string
     brand?: string
     unit?: string
-    buyingPrice?: number
     attributes?: ProductAttribute[]
   }) => Promise<void>
   deleteProduct: (id: string) => Promise<void>

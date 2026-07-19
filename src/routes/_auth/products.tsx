@@ -83,14 +83,15 @@ function ProductsPage() {
     fetchBrands().catch(() => {})
     fetchUnits().catch(() => {})
     if (isAdmin) {
-      getUsers({ limit: 100, role: "OWNER" }).then((res) => {
-        setOwners(res.users)
-      }).catch(() => {})
-      getUsers({ limit: 100, role: "ADMIN" }).then((res) => {
-        setOwners((prev) => {
-          const existingIds = new Set(prev.map((u) => u._id))
-          return [...prev, ...res.users.filter((u) => !existingIds.has(u._id))]
-        })
+      Promise.all([
+        getUsers({ limit: 100, role: "OWNER" }),
+        getUsers({ limit: 100, role: "ADMIN" }),
+      ]).then(([ownerRes, adminRes]) => {
+        const merged = new Map<string, User>()
+        for (const u of [...ownerRes.users, ...adminRes.users]) {
+          merged.set(u._id, u)
+        }
+        setOwners(Array.from(merged.values()))
       }).catch(() => {})
     }
   }, [fetchProducts, fetchCategories, fetchBrands, fetchUnits, isAdmin])
@@ -241,7 +242,6 @@ function ProductsPage() {
                 <TableHead>Category</TableHead>
                 <TableHead>Brand</TableHead>
                 <TableHead>Unit</TableHead>
-                <TableHead>Buying Price</TableHead>
                 {isAdmin && <TableHead>Owner</TableHead>}
                 <TableHead>Created</TableHead>
                 <TableHead className="w-24 text-right">Actions</TableHead>
@@ -268,9 +268,6 @@ function ProductsPage() {
                     <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-mono">
                       {unitMap.get(product.unit) ?? "—"}
                     </span>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    ₹{product.buyingPrice.toLocaleString()}
                   </TableCell>
                   {isAdmin && (
                     <TableCell className="text-muted-foreground">
