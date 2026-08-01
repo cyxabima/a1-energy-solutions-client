@@ -5,6 +5,7 @@ export interface User {
   email: string
   name: string
   role: string
+  avatarUrl?: string
 }
 
 export interface AuthResponse {
@@ -30,4 +31,8 @@ export function me() {
 
 export function changePassword(data: { currentPassword: string; newPassword: string }) {
   return patch<null>("/api/v1/auth/password", data)
+}
+
+export function updateProfile(data: { avatarUrl: string }) {
+  return patch<User>("/api/v1/auth/profile", data)
 }

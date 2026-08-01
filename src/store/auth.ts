@@ -10,6 +10,7 @@ interface AuthState {
   register: (name: string, email: string, password: string) => Promise<void>
   logout: () => Promise<void>
   fetchUser: () => Promise<void>
+  updateProfile: (avatarUrl: string) => Promise<void>
 }
 
 export const useAuth = create<AuthState>((set) => ({
@@ -55,5 +56,10 @@ export const useAuth = create<AuthState>((set) => ({
     } catch {
       set({ user: null, isInitialized: true, isLoading: false })
     }
+  },
+
+  updateProfile: async (avatarUrl) => {
+    const user = await authApi.updateProfile({ avatarUrl })
+    set({ user })
   },
 }))
