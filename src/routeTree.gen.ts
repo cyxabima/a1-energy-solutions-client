@@ -18,10 +18,12 @@ import { Route as AuthUsersRouteImport } from './routes/_auth/users'
 import { Route as AuthUnitsRouteImport } from './routes/_auth/units'
 import { Route as AuthSettingsRouteImport } from './routes/_auth/settings'
 import { Route as AuthProductsRouteImport } from './routes/_auth/products'
+import { Route as AuthInventoryMovementsRouteImport } from './routes/_auth/inventory-movements'
 import { Route as AuthInventoryRouteImport } from './routes/_auth/inventory'
 import { Route as AuthDashboardRouteImport } from './routes/_auth/dashboard'
 import { Route as AuthCategoriesRouteImport } from './routes/_auth/categories'
 import { Route as AuthBrandsRouteImport } from './routes/_auth/brands'
+import { Route as AuthInventoryProductProductIdRouteImport } from './routes/_auth/inventory-product.$productId'
 
 const GuestRoute = GuestRouteImport.update({
   id: '/_guest',
@@ -66,6 +68,11 @@ const AuthProductsRoute = AuthProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthInventoryMovementsRoute = AuthInventoryMovementsRouteImport.update({
+  id: '/inventory-movements',
+  path: '/inventory-movements',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthInventoryRoute = AuthInventoryRouteImport.update({
   id: '/inventory',
   path: '/inventory',
@@ -86,6 +93,12 @@ const AuthBrandsRoute = AuthBrandsRouteImport.update({
   path: '/brands',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthInventoryProductProductIdRoute =
+  AuthInventoryProductProductIdRouteImport.update({
+    id: '/inventory-product/$productId',
+    path: '/inventory-product/$productId',
+    getParentRoute: () => AuthRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -93,12 +106,14 @@ export interface FileRoutesByFullPath {
   '/categories': typeof AuthCategoriesRoute
   '/dashboard': typeof AuthDashboardRoute
   '/inventory': typeof AuthInventoryRoute
+  '/inventory-movements': typeof AuthInventoryMovementsRoute
   '/products': typeof AuthProductsRoute
   '/settings': typeof AuthSettingsRoute
   '/units': typeof AuthUnitsRoute
   '/users': typeof AuthUsersRoute
   '/login': typeof GuestLoginRoute
   '/register': typeof GuestRegisterRoute
+  '/inventory-product/$productId': typeof AuthInventoryProductProductIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -106,12 +121,14 @@ export interface FileRoutesByTo {
   '/categories': typeof AuthCategoriesRoute
   '/dashboard': typeof AuthDashboardRoute
   '/inventory': typeof AuthInventoryRoute
+  '/inventory-movements': typeof AuthInventoryMovementsRoute
   '/products': typeof AuthProductsRoute
   '/settings': typeof AuthSettingsRoute
   '/units': typeof AuthUnitsRoute
   '/users': typeof AuthUsersRoute
   '/login': typeof GuestLoginRoute
   '/register': typeof GuestRegisterRoute
+  '/inventory-product/$productId': typeof AuthInventoryProductProductIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,12 +139,14 @@ export interface FileRoutesById {
   '/_auth/categories': typeof AuthCategoriesRoute
   '/_auth/dashboard': typeof AuthDashboardRoute
   '/_auth/inventory': typeof AuthInventoryRoute
+  '/_auth/inventory-movements': typeof AuthInventoryMovementsRoute
   '/_auth/products': typeof AuthProductsRoute
   '/_auth/settings': typeof AuthSettingsRoute
   '/_auth/units': typeof AuthUnitsRoute
   '/_auth/users': typeof AuthUsersRoute
   '/_guest/login': typeof GuestLoginRoute
   '/_guest/register': typeof GuestRegisterRoute
+  '/_auth/inventory-product/$productId': typeof AuthInventoryProductProductIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -137,12 +156,14 @@ export interface FileRouteTypes {
     | '/categories'
     | '/dashboard'
     | '/inventory'
+    | '/inventory-movements'
     | '/products'
     | '/settings'
     | '/units'
     | '/users'
     | '/login'
     | '/register'
+    | '/inventory-product/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -150,12 +171,14 @@ export interface FileRouteTypes {
     | '/categories'
     | '/dashboard'
     | '/inventory'
+    | '/inventory-movements'
     | '/products'
     | '/settings'
     | '/units'
     | '/users'
     | '/login'
     | '/register'
+    | '/inventory-product/$productId'
   id:
     | '__root__'
     | '/'
@@ -165,12 +188,14 @@ export interface FileRouteTypes {
     | '/_auth/categories'
     | '/_auth/dashboard'
     | '/_auth/inventory'
+    | '/_auth/inventory-movements'
     | '/_auth/products'
     | '/_auth/settings'
     | '/_auth/units'
     | '/_auth/users'
     | '/_guest/login'
     | '/_guest/register'
+    | '/_auth/inventory-product/$productId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -244,6 +269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthProductsRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/inventory-movements': {
+      id: '/_auth/inventory-movements'
+      path: '/inventory-movements'
+      fullPath: '/inventory-movements'
+      preLoaderRoute: typeof AuthInventoryMovementsRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/inventory': {
       id: '/_auth/inventory'
       path: '/inventory'
@@ -272,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthBrandsRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/inventory-product/$productId': {
+      id: '/_auth/inventory-product/$productId'
+      path: '/inventory-product/$productId'
+      fullPath: '/inventory-product/$productId'
+      preLoaderRoute: typeof AuthInventoryProductProductIdRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
@@ -280,10 +319,12 @@ interface AuthRouteChildren {
   AuthCategoriesRoute: typeof AuthCategoriesRoute
   AuthDashboardRoute: typeof AuthDashboardRoute
   AuthInventoryRoute: typeof AuthInventoryRoute
+  AuthInventoryMovementsRoute: typeof AuthInventoryMovementsRoute
   AuthProductsRoute: typeof AuthProductsRoute
   AuthSettingsRoute: typeof AuthSettingsRoute
   AuthUnitsRoute: typeof AuthUnitsRoute
   AuthUsersRoute: typeof AuthUsersRoute
+  AuthInventoryProductProductIdRoute: typeof AuthInventoryProductProductIdRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
@@ -291,10 +332,12 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthCategoriesRoute: AuthCategoriesRoute,
   AuthDashboardRoute: AuthDashboardRoute,
   AuthInventoryRoute: AuthInventoryRoute,
+  AuthInventoryMovementsRoute: AuthInventoryMovementsRoute,
   AuthProductsRoute: AuthProductsRoute,
   AuthSettingsRoute: AuthSettingsRoute,
   AuthUnitsRoute: AuthUnitsRoute,
   AuthUsersRoute: AuthUsersRoute,
+  AuthInventoryProductProductIdRoute: AuthInventoryProductProductIdRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

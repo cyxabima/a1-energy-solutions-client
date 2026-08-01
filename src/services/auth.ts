@@ -1,4 +1,4 @@
-import { get, post } from "@/lib/api"
+import { get, patch, post } from "@/lib/api"
 
 export interface User {
   _id: string
@@ -26,4 +26,8 @@ export function logout() {
 
 export function me() {
   return get<User>("/api/v1/auth/me")
+}
+
+export function changePassword(data: { currentPassword: string; newPassword: string }) {
+  return patch<null>("/api/v1/auth/password", data)
 }
