@@ -10,6 +10,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { useAuth } from "@/store/auth"
 import { IconUser } from "@tabler/icons-react"
 
 const routeLabels: Record<string, string> = {
@@ -23,6 +24,7 @@ const routeLabels: Record<string, string> = {
 
 export function AppHeader() {
   const matches = useMatches()
+  const { user } = useAuth()
 
   const breadcrumbs = matches
     .filter((match) => match.pathname !== "/")
@@ -59,9 +61,17 @@ export function AppHeader() {
       </Breadcrumb>
       <div className="ml-auto flex items-center gap-2">
         <ThemeToggle />
-        <div className="flex size-8 items-center justify-center rounded-full bg-muted">
-          <IconUser className="size-4 text-muted-foreground" />
-        </div>
+        {user?.avatarUrl ? (
+          <img
+            src={user.avatarUrl}
+            alt={user.name}
+            className="size-8 rounded-full object-cover ring-1 ring-foreground/10"
+          />
+        ) : (
+          <div className="flex size-8 items-center justify-center rounded-full bg-muted">
+            <IconUser className="size-4 text-muted-foreground" />
+          </div>
+        )}
       </div>
     </header>
   )

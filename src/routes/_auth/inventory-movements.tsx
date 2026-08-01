@@ -4,8 +4,6 @@ import { toast } from "sonner"
 import {
   IconList,
   IconSearch,
-  IconChevronLeft,
-  IconChevronRight,
   IconArrowLeft,
   IconTrash,
 } from "@tabler/icons-react"
@@ -16,6 +14,7 @@ import { getProducts } from "@/services/product"
 import type { Product } from "@/services/product"
 import { getUsers } from "@/services/user"
 import type { User } from "@/services/user"
+import { DataTablePagination } from "@/components/data-table-pagination"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -271,33 +270,15 @@ function MovementsPage() {
       )}
 
       {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">
             Showing {start}–{end} of {pagination.total}
           </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={pagination.page <= 1}
-              onClick={() => fetchData(pagination.page - 1)}
-            >
-              <IconChevronLeft data-icon="inline-start" />
-              Previous
-            </Button>
-            <span className="text-sm text-muted-foreground">
-              Page {pagination.page} of {pagination.totalPages}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={pagination.page >= pagination.totalPages}
-              onClick={() => fetchData(pagination.page + 1)}
-            >
-              Next
-              <IconChevronRight data-icon="inline-end" />
-            </Button>
-          </div>
+          <DataTablePagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            onPageChange={fetchData}
+          />
         </div>
       )}
 

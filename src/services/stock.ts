@@ -152,8 +152,22 @@ export function getStockSummary(params: StockSummaryParams = {}) {
   return get<PaginatedSummary>(`/api/v1/stocks/summary${qs ? `?${qs}` : ""}`)
 }
 
-export function getProductStock(productId: string) {
-  return get<StockProductDetail>(`/api/v1/stocks/product/${productId}`)
+export interface StockProductDetailParams {
+  page?: number
+  limit?: number
+}
+
+export function getProductStock(
+  productId: string,
+  params: StockProductDetailParams = {}
+) {
+  const searchParams = new URLSearchParams()
+  if (params.page) searchParams.set("page", String(params.page))
+  if (params.limit) searchParams.set("limit", String(params.limit))
+  const qs = searchParams.toString()
+  return get<StockProductDetail>(
+    `/api/v1/stocks/product/${productId}${qs ? `?${qs}` : ""}`
+  )
 }
 
 export function deleteStockMovement(id: string) {

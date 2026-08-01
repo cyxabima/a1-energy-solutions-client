@@ -1,14 +1,13 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { toast } from "sonner"
 import {
   IconArrowLeft,
   IconPackage,
-  IconChevronLeft,
-  IconChevronRight,
 } from "@tabler/icons-react"
 import { getProductStock } from "@/services/stock"
 import type { StockProductDetail } from "@/services/stock"
+import { DataTablePagination } from "@/components/data-table-pagination"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -39,6 +38,9 @@ const TYPE_VARIANT: Record<string, "default" | "destructive" | "secondary" | "ou
   TRANSFER: "outline",
 }
 
+const MOVEMENT_PAGE_SIZE = 10
+const BATCH_PAGE_SIZE = 10
+
 function ProductStockPage() {
   const navigate = useNavigate()
   const { productId } = Route.useParams()
@@ -46,20 +48,48 @@ function ProductStockPage() {
   const [data, setData] = useState<StockProductDetail | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [movementPage, setMovementPage] = useState(1)
-  const pageSize = 10
+  const [batchPage, setBatchPage] = useState(1)
 
-  useEffect(() => {
-    let cancelled = false
-    getProductStock(productId)
-      .then((res) => { if (!cancelled) setData(res) })
-      .catch(() => { if (!cancelled) toast.error("Failed to load product stock") })
-      .finally(() => { if (!cancelled) setIsLoading(false) })
-    return () => { cancelled = true }
+  const fetchData = useCallback(async (page: number) => {
+    setIsLoading(true)
+    try {
+      const res = await getProductStock(productId, {
+        page,
+        limit: MOVEMENT_PAGE_SIZE,
+      })
+      setData(res)
+    } catch {
+      toast.error("Failed to load product stock")
+    } finally {
+      setIsLoading(false)
+    }
   }, [productId])
 
-  const movements = data?.movements ?? []
-  const totalMovementPages = Math.ceil(movements.length / pageSize)
-  const pagedMovements = movements.slice((movementPage - 1) * pageSize, movementPage * pageSize)
+  useEffect(() => {
+    const timeout = setTimeout(() => fetchData(movementPage), 0)
+    return () => clearTimeout(timeout)
+  }, [movementPage, fetchData])
+
+  const totalMovementPages = data?.pagination.totalPages ?? 0
+  const movementTotal = data?.pagination.total ?? 0
+  const movementStart =
+    movementTotal === 0
+      ? 0
+      : (movementPage - 1) * (data?.pagination.limit ?? MOVEMENT_PAGE_SIZE) + 1
+  const movementEnd = Math.min(
+    movementPage * (data?.pagination.limit ?? MOVEMENT_PAGE_SIZE),
+    movementTotal
+  )
+
+  const batches = data?.batches ?? []
+  const totalBatchPages = Math.max(1, Math.ceil(batches.length / BATCH_PAGE_SIZE))
+  const safeBatchPage = Math.min(batchPage, totalBatchPages)
+  const batchStart =
+    batches.length === 0
+      ? 0
+      : (safeBatchPage - 1) * BATCH_PAGE_SIZE + 1
+  const batchEnd = Math.min(safeBatchPage * BATCH_PAGE_SIZE, batches.length)
+  const pagedBatches = batches.slice(batchStart - 1, batchEnd)
 
   return (
     <div className="flex flex-col gap-6">
@@ -121,7 +151,7 @@ function ProductStockPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {data.batches.map((b) => (
+                {pagedBatches.map((b) => (
                   <TableRow key={b._id}>
                     <TableCell className="font-mono">Rs.{b.buyingPrice.toLocaleString()}</TableCell>
                     <TableCell className="font-mono">{b.initialQty}</TableCell>
@@ -138,13 +168,25 @@ function ProductStockPage() {
               </TableBody>
             </Table>
           </div>
+          {totalBatchPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-muted-foreground">
+                Showing {batchStart}–{batchEnd} of {batches.length}
+              </p>
+              <DataTablePagination
+                page={safeBatchPage}
+                totalPages={totalBatchPages}
+                onPageChange={setBatchPage}
+              />
+            </div>
+          )}
         </div>
       )}
 
       {!isLoading && data && (
         <div className="flex flex-col gap-3">
           <h2 className="font-heading text-lg font-semibold">Movements</h2>
-          {pagedMovements.length === 0 ? (
+          {data.movements.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-12 text-center">
               <IconPackage className="mb-3 size-10 text-muted-foreground/50" />
               <p className="text-sm font-medium text-muted-foreground">No movements for this product</p>
@@ -166,7 +208,7 @@ function ProductStockPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {pagedMovements.map((m) => (
+                    {data.movements.map((m) => (
                       <TableRow key={m._id}>
                         <TableCell className="hidden sm:table-cell text-muted-foreground">
                           {new Date(m.createdAt).toLocaleDateString("en-US", {
@@ -201,30 +243,15 @@ function ProductStockPage() {
               </div>
 
               {totalMovementPages > 1 && (
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm text-muted-foreground">
-                    Page {movementPage} of {totalMovementPages}
+                    Showing {movementStart}–{movementEnd} of {movementTotal}
                   </p>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={movementPage <= 1}
-                      onClick={() => setMovementPage((p) => p - 1)}
-                    >
-                      <IconChevronLeft data-icon="inline-start" />
-                      Previous
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={movementPage >= totalMovementPages}
-                      onClick={() => setMovementPage((p) => p + 1)}
-                    >
-                      Next
-                      <IconChevronRight data-icon="inline-end" />
-                    </Button>
-                  </div>
+                  <DataTablePagination
+                    page={movementPage}
+                    totalPages={totalMovementPages}
+                    onPageChange={setMovementPage}
+                  />
                 </div>
               )}
             </>
