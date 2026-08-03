@@ -60,6 +60,9 @@ function SidebarNavItem({
 }
 
 export function AppSidebar() {
+  const { user } = useAuth()
+  const isAdmin = user?.role === "ADMIN"
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -111,9 +114,11 @@ export function AppSidebar() {
           <SidebarGroupLabel>System</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {systemNav.map((item) => (
-                <SidebarNavItem key={item.to} {...item} />
-              ))}
+              {systemNav
+                .filter((item) => isAdmin || item.to !== "/users")
+                .map((item) => (
+                  <SidebarNavItem key={item.to} {...item} />
+                ))}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

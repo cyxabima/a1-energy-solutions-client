@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 import { toast } from "sonner"
 import {
   IconUsers,
@@ -7,9 +7,11 @@ import {
   IconSearch,
   IconChevronLeft,
   IconChevronRight,
+  IconUserPlus,
 } from "@tabler/icons-react"
-import { getUsers, updateUser } from "@/services/user"
+import { getUsers, updateUser, createUser } from "@/services/user"
 import type { User } from "@/services/user"
+import { useAuth } from "@/store/auth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -33,6 +35,19 @@ import {
 } from "@/components/ui/table"
 
 export const Route = createFileRoute("/_auth/users")({
+  beforeLoad: async () => {
+    const { getState } = useAuth
+    const { isInitialized } = getState()
+
+    if (!isInitialized) {
+      await getState().fetchUser()
+    }
+
+    const { user } = getState()
+    if (user?.role !== "ADMIN") {
+      throw redirect({ to: "/dashboard" })
+    }
+  },
   component: UsersPage,
 })
 
@@ -47,6 +62,13 @@ function UsersPage() {
   const [editEmail, setEditEmail] = useState("")
   const [editRole, setEditRole] = useState("")
   const [isSaving, setIsSaving] = useState(false)
+
+  const [createOpen, setCreateOpen] = useState(false)
+  const [createName, setCreateName] = useState("")
+  const [createEmail, setCreateEmail] = useState("")
+  const [createPassword, setCreatePassword] = useState("")
+  const [createRole, setCreateRole] = useState("")
+  const [isCreating, setIsCreating] = useState(false)
 
   const fetchUsers = useCallback(async (page = 1, searchQuery = "") => {
     setIsLoading(true)
@@ -99,6 +121,30 @@ function UsersPage() {
   const start = pagination.total === 0 ? 0 : (pagination.page - 1) * pagination.limit + 1
   const end = Math.min(pagination.page * pagination.limit, pagination.total)
 
+  async function handleCreate() {
+    if (!createName.trim() || !createEmail.trim() || !createPassword || !createRole) return
+    setIsCreating(true)
+    try {
+      await createUser({
+        name: createName.trim(),
+        email: createEmail.trim(),
+        password: createPassword,
+        role: createRole,
+      })
+      toast.success("User created")
+      setCreateOpen(false)
+      setCreateName("")
+      setCreateEmail("")
+      setCreatePassword("")
+      setCreateRole("")
+      fetchUsers(1, search)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create user")
+    } finally {
+      setIsCreating(false)
+    }
+  }
+
   function roleBadgeColor(role: string) {
     switch (role) {
       case "ADMIN": return "default"
@@ -124,6 +170,10 @@ function UsersPage() {
             className="h-9 pl-8"
           />
         </div>
+        <Button onClick={() => setCreateOpen(true)}>
+          <IconUserPlus data-icon="inline-start" />
+          Add User
+        </Button>
       </div>
 
       {isLoading ? (
@@ -262,6 +312,70 @@ function UsersPage() {
               disabled={!editName.trim() || !editEmail.trim() || !editRole || isSaving}
             >
               {isSaving ? "Saving..." : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={createOpen} onOpenChange={(open) => { if (!open) setCreateOpen(false) }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add User</DialogTitle>
+            <DialogDescription>
+              Create a new account. The user can log in with these credentials.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-4 py-4">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="create-name">Name *</Label>
+              <Input
+                id="create-name"
+                value={createName}
+                onChange={(e) => setCreateName(e.target.value)}
+                placeholder="Full name"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="create-email">Email *</Label>
+              <Input
+                id="create-email"
+                type="email"
+                value={createEmail}
+                onChange={(e) => setCreateEmail(e.target.value)}
+                placeholder="user@example.com"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="create-password">Password *</Label>
+              <Input
+                id="create-password"
+                type="password"
+                value={createPassword}
+                onChange={(e) => setCreatePassword(e.target.value)}
+                placeholder="At least 6 characters"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="create-role">Role *</Label>
+              <select
+                id="create-role"
+                value={createRole}
+                onChange={(e) => setCreateRole(e.target.value)}
+                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <option value="">Select role</option>
+                <option value="STAFF">STAFF</option>
+                <option value="OWNER">OWNER</option>
+                <option value="ADMIN">ADMIN</option>
+              </select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              onClick={handleCreate}
+              disabled={!createName.trim() || !createEmail.trim() || !createPassword || !createRole || isCreating}
+            >
+              {isCreating ? "Creating..." : "Create User"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -14,6 +14,7 @@ import {
   IconSearch,
 } from "@tabler/icons-react"
 import { useCategories } from "@/store/categories"
+import { useAuth } from "@/store/auth"
 import type { CategoryTreeNode } from "@/services/category"
 import { CategoryForm } from "@/components/category-form"
 import { CategoryDetail } from "@/components/category-detail"
@@ -67,6 +68,8 @@ function CategoryNode({
   const hasChildren = node.children.length > 0
   const isExpanded = expandedIds.has(node._id)
   const isSelected = selectedId === node._id
+  const { user: currentUser } = useAuth()
+  const isAdmin = currentUser?.role === "ADMIN"
 
   return (
     <div>
@@ -126,13 +129,15 @@ function CategoryNode({
               Edit
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => onDelete(node)}
-              className="text-destructive focus:text-destructive"
-            >
-              <IconTrash className="size-4" />
-              Delete
-            </DropdownMenuItem>
+            {isAdmin && (
+              <DropdownMenuItem
+                onClick={() => onDelete(node)}
+                className="text-destructive focus:text-destructive"
+              >
+                <IconTrash className="size-4" />
+                Delete
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

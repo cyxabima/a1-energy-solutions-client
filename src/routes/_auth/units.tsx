@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { IconScale, IconPlus, IconPencil, IconTrash } from "@tabler/icons-react"
 import { useUnits } from "@/store/units"
+import { useAuth } from "@/store/auth"
 import type { Unit } from "@/services/unit"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -43,6 +44,8 @@ export const Route = createFileRoute("/_auth/units")({
 
 function UnitsPage() {
   const { units, isLoading, fetchUnits, createUnit, updateUnit, deleteUnit } = useUnits()
+  const { user: currentUser } = useAuth()
+  const isAdmin = currentUser?.role === "ADMIN"
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Unit | null>(null)
@@ -227,17 +230,19 @@ function UnitsPage() {
                           if (!open) setDeleteTarget(null)
                         }}
                       >
-                        <AlertDialogTrigger
-                          render={
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                            />
-                          }
-                          onClick={() => setDeleteTarget(unit)}
-                        >
-                          <IconTrash />
-                        </AlertDialogTrigger>
+                        {isAdmin && (
+                          <AlertDialogTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon-sm"
+                              />
+                            }
+                            onClick={() => setDeleteTarget(unit)}
+                          >
+                            <IconTrash />
+                          </AlertDialogTrigger>
+                        )}
                         <AlertDialogContent>
                           <AlertDialogHeader>
                             <AlertDialogTitle>Delete unit?</AlertDialogTitle>

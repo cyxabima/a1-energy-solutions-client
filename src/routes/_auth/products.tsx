@@ -61,6 +61,7 @@ function ProductsPage() {
   const { units, fetchUnits } = useUnits()
   const { user: currentUser } = useAuth()
   const isAdmin = currentUser?.role === "ADMIN"
+  const isOwner = currentUser?.role === "OWNER"
 
   const [search, setSearch] = useState("")
   const [filterCategory, setFilterCategory] = useState("")
@@ -206,16 +207,20 @@ function ProductsPage() {
             <option key={u._id} value={u._id}>{u.name}</option>
           ))}
         </select>
-        {isAdmin && (
+        {(isAdmin || isOwner) && (
           <select
             value={filterOwner}
             onChange={(e) => setFilterOwner(e.target.value)}
             className="flex h-9 rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <option value="">All Owners</option>
-            {owners.map((u) => (
-              <option key={u._id} value={u._id}>{u.name}</option>
-            ))}
+            {isAdmin
+              ? owners.map((u) => (
+                  <option key={u._id} value={u._id}>{u.name}</option>
+                ))
+              : currentUser && (
+                  <option value={currentUser._id}>{currentUser.name}</option>
+                )}
           </select>
         )}
       </div>
@@ -296,13 +301,15 @@ function ProductsPage() {
                           if (!open) setDeleteTarget(null)
                         }}
                       >
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => setDeleteTarget(product)}
-                        >
-                          <IconTrash />
-                        </Button>
+                        {isAdmin && (
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={() => setDeleteTarget(product)}
+                          >
+                            <IconTrash />
+                          </Button>
+                        )}
                         <AlertDialogContent>
                           <AlertDialogHeader>
                             <AlertDialogTitle>Delete product?</AlertDialogTitle>

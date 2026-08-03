@@ -1,4 +1,4 @@
-import { get, patch } from "@/lib/api"
+import { get, patch, post } from "@/lib/api"
 
 export interface User {
   _id: string
@@ -34,6 +34,15 @@ export function getUsers(params: UserListParams = {}) {
   if (params.role) searchParams.set("role", params.role)
   const qs = searchParams.toString()
   return get<PaginatedUsers>(`/api/v1/users${qs ? `?${qs}` : ""}`)
+}
+
+export function createUser(data: {
+  name: string
+  email: string
+  password: string
+  role: string
+}) {
+  return post<User>("/api/v1/users", data)
 }
 
 export function updateUser(

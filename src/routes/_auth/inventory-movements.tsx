@@ -60,6 +60,7 @@ function MovementsPage() {
   const navigate = useNavigate()
   const { user: currentUser } = useAuth()
   const isAdmin = currentUser?.role === "ADMIN"
+  const isOwner = currentUser?.role === "OWNER"
 
   const [movements, setMovements] = useState<StockMovement[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -176,16 +177,20 @@ function MovementsPage() {
             <option key={p._id} value={p._id}>{p.name}</option>
           ))}
         </select>
-        {isAdmin && (
+        {(isAdmin || isOwner) && (
           <select
             value={filterOwner}
             onChange={(e) => setFilterOwner(e.target.value)}
             className="flex h-9 rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <option value="">All Owners</option>
-            {users.map((u) => (
-              <option key={u._id} value={u._id}>{u.name}</option>
-            ))}
+            {isAdmin
+              ? users.map((u) => (
+                  <option key={u._id} value={u._id}>{u.name}</option>
+                ))
+              : currentUser && (
+                  <option value={currentUser._id}>{currentUser.name}</option>
+                )}
           </select>
         )}
       </div>

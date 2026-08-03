@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { IconAward, IconPlus, IconPencil, IconTrash } from "@tabler/icons-react"
 import { useBrands } from "@/store/brands"
+import { useAuth } from "@/store/auth"
 import type { Brand } from "@/services/brand"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -43,6 +44,8 @@ export const Route = createFileRoute("/_auth/brands")({
 
 function BrandsPage() {
   const { brands, isLoading, fetchBrands, createBrand, updateBrand, deleteBrand } = useBrands()
+  const { user: currentUser } = useAuth()
+  const isAdmin = currentUser?.role === "ADMIN"
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Brand | null>(null)
@@ -226,17 +229,19 @@ function BrandsPage() {
                           if (!open) setDeleteTarget(null)
                         }}
                       >
-                        <AlertDialogTrigger
-                          render={
-                            <Button
-                              variant="ghost"
-                              size="icon-sm"
-                            />
-                          }
-                          onClick={() => setDeleteTarget(brand)}
-                        >
-                          <IconTrash />
-                        </AlertDialogTrigger>
+                        {isAdmin && (
+                          <AlertDialogTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon-sm"
+                              />
+                            }
+                            onClick={() => setDeleteTarget(brand)}
+                          >
+                            <IconTrash />
+                          </AlertDialogTrigger>
+                        )}
                         <AlertDialogContent>
                           <AlertDialogHeader>
                             <AlertDialogTitle>Delete brand?</AlertDialogTitle>

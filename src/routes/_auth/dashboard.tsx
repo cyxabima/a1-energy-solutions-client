@@ -32,6 +32,7 @@ export const Route = createFileRoute("/_auth/dashboard")({
 function DashboardPage() {
   const { user: currentUser } = useAuth()
   const isAdmin = currentUser?.role === "ADMIN"
+  const isOwner = currentUser?.role === "OWNER"
   const [users, setUsers] = useState<User[]>([])
   const [owner, setOwner] = useState("")
   const [refreshing, setRefreshing] = useState(false)
@@ -75,18 +76,22 @@ function DashboardPage() {
           <h1 className="font-heading text-2xl font-bold">Dashboard</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {isAdmin && (
+          {(isAdmin || isOwner) && (
             <select
               value={owner}
               onChange={(e) => setOwner(e.target.value)}
               className="flex h-9 rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <option value="">All Owners</option>
-              {users.map((u) => (
-                <option key={u._id} value={u._id}>
-                  {u.name}
-                </option>
-              ))}
+              {isAdmin
+                ? users.map((u) => (
+                    <option key={u._id} value={u._id}>
+                      {u.name}
+                    </option>
+                  ))
+                : currentUser && (
+                    <option value={currentUser._id}>{currentUser.name}</option>
+                  )}
             </select>
           )}
           <Button
