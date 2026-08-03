@@ -21,6 +21,7 @@ import { Route as AuthProductsRouteImport } from './routes/_auth/products'
 import { Route as AuthInventoryMovementsRouteImport } from './routes/_auth/inventory-movements'
 import { Route as AuthInventoryRouteImport } from './routes/_auth/inventory'
 import { Route as AuthDashboardRouteImport } from './routes/_auth/dashboard'
+import { Route as AuthCustomersRouteImport } from './routes/_auth/customers'
 import { Route as AuthCategoriesRouteImport } from './routes/_auth/categories'
 import { Route as AuthBrandsRouteImport } from './routes/_auth/brands'
 import { Route as AuthInventoryProductProductIdRouteImport } from './routes/_auth/inventory-product.$productId'
@@ -83,6 +84,11 @@ const AuthDashboardRoute = AuthDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthCustomersRoute = AuthCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthCategoriesRoute = AuthCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/brands': typeof AuthBrandsRoute
   '/categories': typeof AuthCategoriesRoute
+  '/customers': typeof AuthCustomersRoute
   '/dashboard': typeof AuthDashboardRoute
   '/inventory': typeof AuthInventoryRoute
   '/inventory-movements': typeof AuthInventoryMovementsRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/brands': typeof AuthBrandsRoute
   '/categories': typeof AuthCategoriesRoute
+  '/customers': typeof AuthCustomersRoute
   '/dashboard': typeof AuthDashboardRoute
   '/inventory': typeof AuthInventoryRoute
   '/inventory-movements': typeof AuthInventoryMovementsRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/_guest': typeof GuestRouteWithChildren
   '/_auth/brands': typeof AuthBrandsRoute
   '/_auth/categories': typeof AuthCategoriesRoute
+  '/_auth/customers': typeof AuthCustomersRoute
   '/_auth/dashboard': typeof AuthDashboardRoute
   '/_auth/inventory': typeof AuthInventoryRoute
   '/_auth/inventory-movements': typeof AuthInventoryMovementsRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/'
     | '/brands'
     | '/categories'
+    | '/customers'
     | '/dashboard'
     | '/inventory'
     | '/inventory-movements'
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/'
     | '/brands'
     | '/categories'
+    | '/customers'
     | '/dashboard'
     | '/inventory'
     | '/inventory-movements'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/_guest'
     | '/_auth/brands'
     | '/_auth/categories'
+    | '/_auth/customers'
     | '/_auth/dashboard'
     | '/_auth/inventory'
     | '/_auth/inventory-movements'
@@ -290,6 +302,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthDashboardRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/customers': {
+      id: '/_auth/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof AuthCustomersRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/categories': {
       id: '/_auth/categories'
       path: '/categories'
@@ -317,6 +336,7 @@ declare module '@tanstack/react-router' {
 interface AuthRouteChildren {
   AuthBrandsRoute: typeof AuthBrandsRoute
   AuthCategoriesRoute: typeof AuthCategoriesRoute
+  AuthCustomersRoute: typeof AuthCustomersRoute
   AuthDashboardRoute: typeof AuthDashboardRoute
   AuthInventoryRoute: typeof AuthInventoryRoute
   AuthInventoryMovementsRoute: typeof AuthInventoryMovementsRoute
@@ -330,6 +350,7 @@ interface AuthRouteChildren {
 const AuthRouteChildren: AuthRouteChildren = {
   AuthBrandsRoute: AuthBrandsRoute,
   AuthCategoriesRoute: AuthCategoriesRoute,
+  AuthCustomersRoute: AuthCustomersRoute,
   AuthDashboardRoute: AuthDashboardRoute,
   AuthInventoryRoute: AuthInventoryRoute,
   AuthInventoryMovementsRoute: AuthInventoryMovementsRoute,

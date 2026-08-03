@@ -12,7 +12,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { IconLayoutDashboard, IconPackage, IconTags, IconAward, IconScale, IconSettings, IconLogout, IconShoppingCart, IconUsers } from "@tabler/icons-react"
+import { IconLayoutDashboard, IconPackage, IconTags, IconAward, IconScale, IconSettings, IconLogout, IconShoppingCart, IconUsers, IconUsersGroup } from "@tabler/icons-react"
 import { useAuth } from "@/store/auth"
 
 const mainNav = [
@@ -25,6 +25,10 @@ const catalogNav = [
   { to: "/categories", label: "Categories", icon: IconTags },
   { to: "/brands", label: "Brands", icon: IconAward },
   { to: "/units", label: "Units", icon: IconScale },
+]
+
+const salesNav = [
+  { to: "/customers", label: "Customers", icon: IconUsersGroup },
 ]
 
 const systemNav = [
@@ -105,6 +109,16 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {catalogNav.map((item) => (
+                <SidebarNavItem key={item.to} {...item} />
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Sales</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {salesNav.map((item) => (
                 <SidebarNavItem key={item.to} {...item} />
               ))}
             </SidebarMenu>
