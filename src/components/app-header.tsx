@@ -16,9 +16,15 @@ import { IconUser } from "@tabler/icons-react"
 const routeLabels: Record<string, string> = {
   dashboard: "Dashboard",
   inventory: "Inventory",
+  products: "Products",
+  pos: "POS",
+  invoices: "Invoices",
+  payments: "Payments",
+  customers: "Customers",
   categories: "Categories",
   brands: "Brands",
   units: "Units",
+  users: "Users",
   settings: "Settings",
 }
 
@@ -33,6 +39,7 @@ export function AppHeader() {
       const label = routeLabels[segment] ?? segment
       return { pathname: match.pathname, label }
     })
+    .filter((bc, i, arr) => i === 0 || bc.pathname !== arr[i - 1].pathname)
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">

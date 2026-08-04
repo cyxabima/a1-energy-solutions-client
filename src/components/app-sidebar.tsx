@@ -12,7 +12,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { IconLayoutDashboard, IconPackage, IconTags, IconAward, IconScale, IconSettings, IconLogout, IconShoppingCart, IconUsers, IconUsersGroup } from "@tabler/icons-react"
+import { IconLayoutDashboard, IconPackage, IconTags, IconAward, IconScale, IconSettings, IconLogout, IconShoppingCart, IconUsers, IconUsersGroup, IconCashRegister, IconFileInvoice, IconCash } from "@tabler/icons-react"
 import { useAuth } from "@/store/auth"
 
 const mainNav = [
@@ -28,6 +28,9 @@ const catalogNav = [
 ]
 
 const salesNav = [
+  { to: "/pos", label: "POS", icon: IconCashRegister },
+  { to: "/invoices", label: "Invoices", icon: IconFileInvoice },
+  { to: "/payments", label: "Payments", icon: IconCash },
   { to: "/customers", label: "Customers", icon: IconUsersGroup },
 ]
 
