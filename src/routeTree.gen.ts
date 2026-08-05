@@ -17,6 +17,7 @@ import { Route as GuestLoginRouteImport } from './routes/_guest/login'
 import { Route as AuthUsersRouteImport } from './routes/_auth/users'
 import { Route as AuthUnitsRouteImport } from './routes/_auth/units'
 import { Route as AuthSettingsRouteImport } from './routes/_auth/settings'
+import { Route as AuthReportsRouteImport } from './routes/_auth/reports'
 import { Route as AuthProductsRouteImport } from './routes/_auth/products'
 import { Route as AuthPosRouteImport } from './routes/_auth/pos'
 import { Route as AuthPaymentsRouteImport } from './routes/_auth/payments'
@@ -67,6 +68,11 @@ const AuthUnitsRoute = AuthUnitsRouteImport.update({
 const AuthSettingsRoute = AuthSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthReportsRoute = AuthReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthProductsRoute = AuthProductsRouteImport.update({
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/payments': typeof AuthPaymentsRoute
   '/pos': typeof AuthPosRoute
   '/products': typeof AuthProductsRoute
+  '/reports': typeof AuthReportsRoute
   '/settings': typeof AuthSettingsRoute
   '/units': typeof AuthUnitsRoute
   '/users': typeof AuthUsersRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByTo {
   '/payments': typeof AuthPaymentsRoute
   '/pos': typeof AuthPosRoute
   '/products': typeof AuthProductsRoute
+  '/reports': typeof AuthReportsRoute
   '/settings': typeof AuthSettingsRoute
   '/units': typeof AuthUnitsRoute
   '/users': typeof AuthUsersRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/_auth/payments': typeof AuthPaymentsRoute
   '/_auth/pos': typeof AuthPosRoute
   '/_auth/products': typeof AuthProductsRoute
+  '/_auth/reports': typeof AuthReportsRoute
   '/_auth/settings': typeof AuthSettingsRoute
   '/_auth/units': typeof AuthUnitsRoute
   '/_auth/users': typeof AuthUsersRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/payments'
     | '/pos'
     | '/products'
+    | '/reports'
     | '/settings'
     | '/units'
     | '/users'
@@ -235,6 +245,7 @@ export interface FileRouteTypes {
     | '/payments'
     | '/pos'
     | '/products'
+    | '/reports'
     | '/settings'
     | '/units'
     | '/users'
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/_auth/payments'
     | '/_auth/pos'
     | '/_auth/products'
+    | '/_auth/reports'
     | '/_auth/settings'
     | '/_auth/units'
     | '/_auth/users'
@@ -330,6 +342,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AuthSettingsRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/reports': {
+      id: '/_auth/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AuthReportsRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/products': {
@@ -451,6 +470,7 @@ interface AuthRouteChildren {
   AuthPaymentsRoute: typeof AuthPaymentsRoute
   AuthPosRoute: typeof AuthPosRoute
   AuthProductsRoute: typeof AuthProductsRoute
+  AuthReportsRoute: typeof AuthReportsRoute
   AuthSettingsRoute: typeof AuthSettingsRoute
   AuthUnitsRoute: typeof AuthUnitsRoute
   AuthUsersRoute: typeof AuthUsersRoute
@@ -468,6 +488,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthPaymentsRoute: AuthPaymentsRoute,
   AuthPosRoute: AuthPosRoute,
   AuthProductsRoute: AuthProductsRoute,
+  AuthReportsRoute: AuthReportsRoute,
   AuthSettingsRoute: AuthSettingsRoute,
   AuthUnitsRoute: AuthUnitsRoute,
   AuthUsersRoute: AuthUsersRoute,

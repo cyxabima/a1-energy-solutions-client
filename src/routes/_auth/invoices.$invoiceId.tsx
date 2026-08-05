@@ -259,6 +259,8 @@ function InvoiceDetailPage() {
                     <TableHead className="text-right">Unit Price</TableHead>
                     <TableHead className="hidden sm:table-cell text-right">Line Disc.</TableHead>
                     <TableHead className="text-right">Line Total</TableHead>
+                    <TableHead className="hidden md:table-cell text-right">COGS</TableHead>
+                    <TableHead className="hidden md:table-cell text-right">Gross Profit</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -274,6 +276,12 @@ function InvoiceDetailPage() {
                         {item.discount > 0 ? `\u2212${formatMoney(item.discount)}` : "\u2014"}
                       </TableCell>
                       <TableCell className="text-right font-mono">{formatMoney(item.total)}</TableCell>
+                      <TableCell className="hidden md:table-cell text-right font-mono text-muted-foreground">
+                        {item.costOfGoodsSold != null ? formatMoney(item.costOfGoodsSold) : "\u2014"}
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell text-right font-mono">
+                        {item.grossProfit != null ? formatMoney(item.grossProfit) : "\u2014"}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -310,6 +318,18 @@ function InvoiceDetailPage() {
                     {formatMoney(invoice.balance)}
                   </span>
                 </div>
+                {data.summary && (
+                  <>
+                    <div className="flex items-center justify-between border-t pt-1.5 text-muted-foreground">
+                      <span>COGS</span>
+                      <span className="font-mono">{formatMoney(data.summary.cogs)}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-muted-foreground">
+                      <span>Profit</span>
+                      <span className="font-mono">{formatMoney(data.summary.profit)}</span>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 

@@ -20,7 +20,9 @@ import {
 import { TopProducts } from "@/components/dashboard/top-products"
 import { LowStockList } from "@/components/dashboard/low-stock-list"
 import { BreakdownChart } from "@/components/dashboard/breakdown-chart"
-import { formatRs } from "@/components/dashboard/format"
+import { SalesTrendChart } from "@/components/dashboard/sales-trend-chart"
+import { SalesTopProducts } from "@/components/dashboard/sales-top-products"
+import { formatDailyLabel, formatMonthlyLabel, formatRs } from "@/components/dashboard/format"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -160,6 +162,88 @@ function DashboardPage() {
                   value={stats.overview.lowStockCount.toLocaleString()}
                   accent="destructive"
                 />
+              </>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-heading text-lg font-semibold">Sales</h2>
+              {owner && (
+                <span className="text-xs text-muted-foreground">
+                  Company-wide · not owner-filtered
+                </span>
+              )}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {isLoading ? (
+                <>
+                  <Skeleton className="h-[76px]" />
+                  <Skeleton className="h-[76px]" />
+                  <Skeleton className="h-[76px]" />
+                  <Skeleton className="h-[76px]" />
+                </>
+              ) : (
+                <>
+                  <KpiCard
+                    label="Revenue Today"
+                    value={formatRs(stats.sales.revenueToday)}
+                  />
+                  <KpiCard
+                    label="Revenue This Month"
+                    value={formatRs(stats.sales.revenueMonth)}
+                  />
+                  <KpiCard
+                    label="Invoices This Month"
+                    value={stats.sales.invoicesMonth.toLocaleString()}
+                  />
+                  <KpiCard
+                    label="Unpaid Balance"
+                    value={formatRs(stats.sales.unpaidBalance)}
+                    accent={stats.sales.unpaidBalance > 0 ? "destructive" : "default"}
+                  />
+                </>
+              )}
+            </div>
+            {isLoading ? (
+              <>
+                <div className="grid gap-4 lg:grid-cols-5">
+                  <Skeleton className="h-64 lg:col-span-2" />
+                  <Skeleton className="h-64 lg:col-span-3" />
+                </div>
+                <Skeleton className="h-72" />
+              </>
+            ) : (
+              <>
+                <div className="grid gap-4 lg:grid-cols-5">
+                  <Card className="lg:col-span-2">
+                    <CardHeader>
+                      <CardTitle>Revenue</CardTitle>
+                      <CardDescription>Last 7 days</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <SalesTrendChart data={stats.sales.salesTrend7d} formatter={formatDailyLabel} />
+                    </CardContent>
+                  </Card>
+                  <Card className="lg:col-span-3">
+                    <CardHeader>
+                      <CardTitle>Revenue</CardTitle>
+                      <CardDescription>Last 6 months</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <SalesTrendChart data={stats.sales.salesTrend6m} formatter={formatMonthlyLabel} />
+                    </CardContent>
+                  </Card>
+                </div>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Top Selling Products</CardTitle>
+                    <CardDescription>This month</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <SalesTopProducts products={stats.sales.topProducts} />
+                  </CardContent>
+                </Card>
               </>
             )}
           </div>

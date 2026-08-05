@@ -18,6 +18,15 @@ const EMPTY_STATS: DashboardStats = {
   lowStockProducts: [],
   categoryBreakdown: [],
   brandBreakdown: [],
+  sales: {
+    revenueToday: 0,
+    revenueMonth: 0,
+    invoicesMonth: 0,
+    unpaidBalance: 0,
+    topProducts: [],
+    salesTrend7d: [],
+    salesTrend6m: [],
+  },
 }
 
 const POLL_INTERVAL = 45_000

@@ -21,6 +21,7 @@ const routeLabels: Record<string, string> = {
   invoices: "Invoices",
   payments: "Payments",
   customers: "Customers",
+  reports: "Reports",
   categories: "Categories",
   brands: "Brands",
   units: "Units",

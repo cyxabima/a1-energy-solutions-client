@@ -27,6 +27,7 @@ export interface InvoiceItem {
   stockMovementId?: string
   batchConsumptions?: BatchConsumption[]
   costOfGoodsSold?: number
+  grossProfit?: number
 }
 
 export interface Invoice {
@@ -61,6 +62,10 @@ export interface InvoiceDetail {
   createdBy: { _id: string; name: string }
   items: InvoiceDetailItem[]
   payments: Payment[]
+  summary?: {
+    cogs: number
+    profit: number
+  }
 }
 
 export interface InvoiceListParams {

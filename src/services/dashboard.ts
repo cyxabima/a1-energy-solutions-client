@@ -47,6 +47,33 @@ export interface BreakdownItem {
   value: number
 }
 
+export interface SalesProductMetric {
+  product: {
+    _id: string
+    name: string
+    barcode: string
+  }
+  quantity: number
+  revenue: number
+  cogs: number
+  profit: number
+}
+
+export interface SalesTrendPoint {
+  date: string
+  revenue: number
+}
+
+export interface DashboardSales {
+  revenueToday: number
+  revenueMonth: number
+  invoicesMonth: number
+  unpaidBalance: number
+  topProducts: SalesProductMetric[]
+  salesTrend7d: SalesTrendPoint[]
+  salesTrend6m: SalesTrendPoint[]
+}
+
 export interface DashboardStats {
   overview: DashboardOverview
   movementTrends: TrendPoint[]
@@ -56,6 +83,7 @@ export interface DashboardStats {
   lowStockProducts: ProductMetric[]
   categoryBreakdown: BreakdownItem[]
   brandBreakdown: BreakdownItem[]
+  sales: DashboardSales
 }
 
 export interface DashboardStatsParams {
