@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from "react"
+import { createPortal } from "react-dom"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { toast } from "sonner"
 import {
   IconArrowLeft,
   IconFileInvoice,
   IconPencil,
+  IconPrinter,
   IconTrash,
   IconPlus,
 } from "@tabler/icons-react"
@@ -17,6 +19,11 @@ import {
 import type { InvoiceDetail, InvoiceStatus } from "@/services/invoice"
 import { deletePayment } from "@/services/payment"
 import type { PaymentMethod } from "@/services/payment"
+import { getBusinessSettings } from "@/services/settings"
+import type { BusinessSettings } from "@/services/settings"
+import { InvoicePrint } from "@/components/invoice-print"
+import type { PrintPaper } from "@/components/invoice-print"
+import { InvoicePreviewDialog } from "@/components/invoice-preview-dialog"
 import { useAuth } from "@/store/auth"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -97,6 +104,9 @@ function InvoiceDetailPage() {
     invoiceNumber: string
     balance: number
   } | null>(null)
+  const [settings, setSettings] = useState<BusinessSettings | null>(null)
+  const [paper, setPaper] = useState<PrintPaper>("a4")
+  const [printOpen, setPrintOpen] = useState(false)
 
   const fetchData = useCallback(async () => {
     setIsLoading(true)
@@ -114,6 +124,22 @@ function InvoiceDetailPage() {
     const timeout = setTimeout(() => fetchData(), 0)
     return () => clearTimeout(timeout)
   }, [fetchData])
+
+  useEffect(() => {
+    let cancelled = false
+    const timeout = setTimeout(async () => {
+      try {
+        const s = await getBusinessSettings()
+        if (!cancelled) setSettings(s)
+      } catch {
+        // letterhead is optional; fall back to a plain invoice
+      }
+    }, 0)
+    return () => {
+      cancelled = true
+      clearTimeout(timeout)
+    }
+  }, [])
 
   const invoice = data?.invoice
   const customer = data?.customer
@@ -490,6 +516,23 @@ function InvoiceDetailPage() {
                 </AlertDialogContent>
               </AlertDialog>
             )}
+            {invoice && (
+              <div className="ml-auto flex items-center gap-2">
+                <select
+                  value={paper}
+                  onChange={(e) => setPaper(e.target.value as PrintPaper)}
+                  aria-label="Paper size"
+                  className="h-9 rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <option value="a4">A4</option>
+                  <option value="80mm">80mm</option>
+                </select>
+                <Button variant="outline" onClick={() => setPrintOpen(true)}>
+                  <IconPrinter data-icon="inline-start" />
+                  Print
+                </Button>
+              </div>
+            )}
           </div>
         </>
       )}
@@ -506,6 +549,25 @@ function InvoiceDetailPage() {
           setPaymentInvoice(null)
           fetchData()
         }}
+      />
+
+      {data &&
+        createPortal(
+          <div
+            className={`hidden print:block print-target ${paper === "80mm" ? "print-sheet--80" : ""}`}
+          >
+            <InvoicePrint data={data} settings={settings} paper={paper} />
+          </div>,
+          document.body
+        )}
+
+      <InvoicePreviewDialog
+        open={printOpen}
+        onOpenChange={setPrintOpen}
+        data={data}
+        settings={settings}
+        paper={paper}
+        onPaperChange={setPaper}
       />
     </div>
   )
