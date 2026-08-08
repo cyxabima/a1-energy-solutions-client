@@ -1,4 +1,5 @@
 import { Link, useMatches } from "@tanstack/react-router"
+import { toast } from "sonner"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -9,9 +10,11 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
+import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { useAuth } from "@/store/auth"
-import { IconUser } from "@tabler/icons-react"
+import { useFullscreen } from "@/hooks/use-fullscreen"
+import { IconMaximize, IconMinimize, IconUser } from "@tabler/icons-react"
 
 const routeLabels: Record<string, string> = {
   dashboard: "Dashboard",
@@ -32,6 +35,19 @@ const routeLabels: Record<string, string> = {
 export function AppHeader() {
   const matches = useMatches()
   const { user } = useAuth()
+  const isFullscreen = useFullscreen()
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen()
+      } else {
+        await document.documentElement.requestFullscreen()
+      }
+    } catch {
+      toast.error("Fullscreen is not available")
+    }
+  }
 
   const breadcrumbs = matches
     .filter((match) => match.pathname !== "/")
@@ -68,6 +84,15 @@ export function AppHeader() {
         </BreadcrumbList>
       </Breadcrumb>
       <div className="ml-auto flex items-center gap-2">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={toggleFullscreen}
+          aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+        >
+          {isFullscreen ? <IconMinimize /> : <IconMaximize />}
+        </Button>
         <ThemeToggle />
         {user?.avatarUrl ? (
           <img

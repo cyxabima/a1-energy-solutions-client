@@ -144,3 +144,55 @@ select option {
   background-color: var(--popover);
   color: var(--popover-foreground);
 }
+
+@page {
+  size: A4 portrait;
+  margin: 5mm;
+  background: #fff;
+}
+
+@page receipt {
+  size: 80mm auto;
+  margin: 0;
+  background: #fff;
+}
+
+.print-sheet--80 {
+  page: receipt;
+}
+
+@media print {
+  html {
+    color-scheme: light !important;
+  }
+
+  body > *:not(.print-target) {
+    display: none !important;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-target {
+    break-after: avoid;
+  }
+
+  .print-sheet thead {
+    display: table-header-group;
+  }
+
+  .print-sheet tr,
+  .print-sheet .print-totals {
+    break-inside: avoid;
+  }
+
+  .print-sheet .print-letterhead {
+    break-after: avoid;
+  }
+}
