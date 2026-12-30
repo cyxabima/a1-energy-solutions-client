@@ -24,6 +24,18 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
+function buildProductNamePreview(
+  brandName: string,
+  categoryName: string,
+  attributes: CategoryAttribute[],
+  values: Record<string, string>
+) {
+  return [brandName, categoryName, ...attributes.map((attr) => values[attr.name] ?? "")]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(" ")
+}
+
 interface ProductFormProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -180,6 +192,15 @@ function ProductFormInner({
     .filter((a) => a.required)
     .every((a) => (attributeValues[a.name] ?? "").trim() !== "")
 
+  const selectedBrandName = brands.find((brand) => brand._id === brandId)?.name ?? ""
+  const selectedCategoryName = flatCategories.find((category) => category._id === categoryId)?.name ?? ""
+  const namePreview = buildProductNamePreview(
+    selectedBrandName,
+    selectedCategoryName,
+    categoryAttributes,
+    attributeValues
+  )
+
   const canSubmit = categoryId && brandId && unitId && allRequiredFilled && !isSubmitting && (!isAdmin || !!ownerId)
 
   return (
@@ -191,7 +212,7 @@ function ProductFormInner({
         <DialogDescription>
           {mode === "edit"
             ? "Update the product details below."
-            : "Fill in the product details. Name and barcode are auto-generated."}
+            : "Fill in the product details. Name is auto-built from Brand, Category, and Attributes. Barcode is auto."}
         </DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-4 py-4 max-h-[70vh] overflow-y-auto">
@@ -320,6 +341,13 @@ function ProductFormInner({
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="rounded-lg border bg-muted/30 px-3 py-2">
+          <p className="text-xs font-medium text-muted-foreground">Name preview</p>
+          <p className="text-sm">
+            {namePreview || "Select brand, category, and attributes to preview the product name."}
+          </p>
         </div>
 
       </div>
