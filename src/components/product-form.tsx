@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { toast } from "sonner"
 import { useProducts } from "@/store/products"
 import { useCategories } from "@/store/categories"
@@ -6,8 +6,9 @@ import { useBrands } from "@/store/brands"
 import { useUnits } from "@/store/units"
 import { useAuth } from "@/store/auth"
 import type { Product } from "@/services/product"
-import type { CategoryAttribute } from "@/services/category"
+import type { Category, CategoryAttribute } from "@/services/category"
 import { getCategoryInheritedAttributes } from "@/services/category"
+import { buildCategoryLabels } from "@/lib/category-label"
 import { getUsers } from "@/services/user"
 import type { User } from "@/services/user"
 import { Button } from "@/components/ui/button"
@@ -98,10 +99,12 @@ function ProductFormInner({
     }
   }, [fetchCategories, fetchBrands, fetchUnits, isAdmin])
 
+  const categoryLabels = useMemo(() => buildCategoryLabels(flatCategories), [flatCategories])
+
   useEffect(() => {
     const selected = flatCategories.find((c) => c._id === categoryId)
-    if (selected) setCategoryInput(selected.path ?? selected.name)
-  }, [categoryId, flatCategories])
+    if (selected) setCategoryInput(categoryLabels.get(selected._id) ?? selected.name)
+  }, [categoryId, flatCategories, categoryLabels])
 
   useEffect(() => {
     const selected = brands.find((b) => b._id === brandId)
@@ -155,7 +158,7 @@ function ProductFormInner({
     if (categoryId && category._id === categoryId) return true
     const q = categoryInput.trim().toLowerCase()
     if (!q) return true
-    const haystack = `${category.name} ${category.path ?? ""}`.toLowerCase()
+    const haystack = `${category.name} ${categoryLabels.get(category._id) ?? ""}`.toLowerCase()
     return haystack.includes(q)
   })
 
@@ -262,31 +265,30 @@ function ProductFormInner({
             value={selectedCategory}
             inputValue={categoryInput}
             onInputValueChange={(value, ctx) => {
-              if (ctx.reason === "item-press") return
+              if (ctx.reason === "item-press" || ctx.reason === "none") return
               setCategoryInput(value)
-              if (categoryId) void handleCategoryChange("")
             }}
             onValueChange={(value) => {
-              const nextCategory = value as { _id: string; name: string; path?: string } | null
+              const nextCategory = value as Category | null
               if (!nextCategory) {
                 setCategoryInput("")
                 void handleCategoryChange("")
                 return
               }
-              setCategoryInput(nextCategory.path ?? nextCategory.name)
+              setCategoryInput(categoryLabels.get(nextCategory._id) ?? nextCategory.name)
               void handleCategoryChange(nextCategory._id)
             }}
             filter={null}
-            itemToStringLabel={(item) => `${(item as { name: string; path?: string }).name} ${(item as { path?: string }).path ?? ""}`}
-            itemToStringValue={(item) => (item as { _id: string })._id}
+            itemToStringLabel={(item) => categoryLabels.get((item as Category)._id) ?? (item as Category).name}
+            itemToStringValue={(item) => (item as Category)._id}
           >
             <ComboboxInput id="product-category" placeholder="Search category..." showClear={!!categoryId || !!categoryInput} />
             <ComboboxContent>
               <ComboboxEmpty>No categories found.</ComboboxEmpty>
               <ComboboxList>
                 {(category) => (
-                  <ComboboxItem key={(category as { _id: string })._id} value={category}>
-                    <span className="truncate">{(category as { path?: string; name: string }).path ?? (category as { name: string }).name}</span>
+                  <ComboboxItem key={(category as Category)._id} value={category}>
+                    <span className="truncate">{categoryLabels.get((category as Category)._id) ?? (category as Category).name}</span>
                   </ComboboxItem>
                 )}
               </ComboboxList>
@@ -378,9 +380,8 @@ function ProductFormInner({
             value={selectedBrand}
             inputValue={brandInput}
             onInputValueChange={(value, ctx) => {
-              if (ctx.reason === "item-press") return
+              if (ctx.reason === "item-press" || ctx.reason === "none") return
               setBrandInput(value)
-              if (brandId) setBrandId("")
             }}
             onValueChange={(value) => {
               const nextBrand = value as { _id: string; name: string } | null

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { toast } from "sonner"
 import {
   IconTags,
@@ -9,6 +9,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react"
 import { useCategories } from "@/store/categories"
+import { buildCategoryLabels } from "@/lib/category-label"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
@@ -31,12 +32,14 @@ interface CategoryDetailProps {
 
 export function CategoryDetail({ onAddAttribute, onEditAttribute }: CategoryDetailProps) {
   const {
+    flatCategories,
     selectedCategory: category,
     ancestors,
     inheritedAttributes,
     isDetailLoading,
     updateAttributes,
   } = useCategories()
+  const categoryLabels = useMemo(() => buildCategoryLabels(flatCategories), [flatCategories])
 
   const [deleteAttrIndex, setDeleteAttrIndex] = useState<number | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -111,9 +114,7 @@ export function CategoryDetail({ onAddAttribute, onEditAttribute }: CategoryDeta
           </div>
           <div className="flex items-center gap-2">
             <span className="w-24 text-muted-foreground">Path</span>
-            <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">
-              {category.path}
-            </code>
+            <span>{categoryLabels.get(category._id) ?? category.name}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-24 text-muted-foreground">Depth</span>
