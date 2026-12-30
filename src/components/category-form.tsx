@@ -62,15 +62,12 @@ function CategoryFormInner({
     setIsSubmitting(true)
     try {
       if (mode === "edit" && category) {
-        await updateCategory(category._id, {
-          name,
-          parentId: formParentId || null,
-        })
+        await updateCategory(category._id, { name })
         toast.success("Category updated")
       } else {
         await createCategory({
           name,
-          parentId: formParentId || null,
+          ...(formParentId ? { parentId: formParentId } : {}),
         })
         toast.success("Category created")
       }
@@ -118,7 +115,8 @@ function CategoryFormInner({
             id="category-parent"
             value={formParentId}
             onChange={(e) => setFormParentId(e.target.value)}
-            className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            disabled={mode === "edit"}
+            className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <option value="">None (root category)</option>
             {availableParents.map((c) => (
@@ -127,6 +125,11 @@ function CategoryFormInner({
               </option>
             ))}
           </select>
+          {mode === "edit" && (
+            <p className="text-xs text-muted-foreground">
+              Parent cannot be changed here to keep category paths consistent.
+            </p>
+          )}
         </div>
       </div>
       <DialogFooter>

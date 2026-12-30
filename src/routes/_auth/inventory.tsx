@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useMemo } from "react"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useAuth } from "@/store/auth"
@@ -19,6 +19,7 @@ import { getStockSummary } from "@/services/stock"
 import type { StockSummaryItem, StockMovementType } from "@/services/stock"
 import { getUsers } from "@/services/user"
 import type { User } from "@/services/user"
+import { buildCategoryLabels } from "@/lib/category-label"
 import { StockMovementForm } from "@/components/stock-movement-form"
 import { DataTablePagination } from "@/components/data-table-pagination"
 import { Button } from "@/components/ui/button"
@@ -63,6 +64,7 @@ function InventoryPage() {
   const [lowStockThreshold, setLowStockThreshold] = useState("")
 
   const { flatCategories, fetchFlat } = useCategories()
+  const categoryLabels = useMemo(() => buildCategoryLabels(flatCategories), [flatCategories])
   const { brands, fetchBrands } = useBrands()
   const [users, setUsers] = useState<User[]>([])
   const { user: currentUser } = useAuth()
@@ -199,7 +201,7 @@ function InventoryPage() {
         >
           <option value="">All Categories</option>
           {flatCategories.map((c) => (
-            <option key={c._id} value={c._id}>{c.path}</option>
+            <option key={c._id} value={c._id}>{categoryLabels.get(c._id) ?? c.name}</option>
           ))}
         </select>
         <select

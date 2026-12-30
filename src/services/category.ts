@@ -53,7 +53,7 @@ export async function getCategoryInheritedAttributes(id: string) {
 
 export function createCategory(data: {
   name: string
-  parentId?: string | null
+  parentId?: string
   attributes?: CategoryAttribute[]
 }) {
   return post<Category>("/api/v1/categories", data)
@@ -61,7 +61,7 @@ export function createCategory(data: {
 
 export function updateCategory(
   id: string,
-  data: { name?: string; parentId?: string | null; attributes?: CategoryAttribute[] }
+  data: { name?: string; attributes?: CategoryAttribute[] }
 ) {
   return put<Category>(`/api/v1/categories/${id}`, data)
 }
