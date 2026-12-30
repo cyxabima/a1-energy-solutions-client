@@ -3,9 +3,10 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
 import { AppHeader } from "@/components/app-header"
 import { useAuth } from "@/store/auth"
+import { canAccessPath, defaultRouteForRole } from "@/lib/roles"
 
 export const Route = createFileRoute("/_auth")({
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const { getState } = useAuth
     const { isInitialized } = getState()
 
@@ -16,6 +17,10 @@ export const Route = createFileRoute("/_auth")({
     const { user, isInitialized: nowInitialized } = getState()
     if (nowInitialized && !user) {
       throw redirect({ to: "/login" })
+    }
+
+    if (user && !canAccessPath(user.role, location.pathname)) {
+      throw redirect({ to: defaultRouteForRole(user.role) })
     }
   },
   component: AuthLayout,

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sidebar"
 import { IconLayoutDashboard, IconPackage, IconTags, IconAward, IconScale, IconSettings, IconLogout, IconShoppingCart, IconUsers, IconUsersGroup, IconCashRegister, IconFileInvoice, IconCash, IconReportAnalytics } from "@tabler/icons-react"
 import { useAuth } from "@/store/auth"
+import { canAccessPath, defaultRouteForRole } from "@/lib/roles"
 
 const mainNav = [
   { to: "/dashboard", label: "Dashboard", icon: IconLayoutDashboard },
@@ -69,7 +70,15 @@ function SidebarNavItem({
 
 export function AppSidebar() {
   const { user } = useAuth()
-  const isAdmin = user?.role === "ADMIN"
+  const role = user?.role
+  const isAdmin = role === "ADMIN"
+
+  const mainItems = mainNav.filter((item) => canAccessPath(role, item.to))
+  const catalogItems = catalogNav.filter((item) => canAccessPath(role, item.to))
+  const salesItems = salesNav.filter((item) => canAccessPath(role, item.to))
+  const systemItems = systemNav.filter(
+    (item) => (isAdmin || item.to !== "/users") && canAccessPath(role, item.to)
+  )
 
   return (
     <Sidebar collapsible="icon">
@@ -78,7 +87,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              render={<Link to="/dashboard" />}
+              render={<Link to={defaultRouteForRole(role)} />}
             >
               <img
                 src="/logo.png"
@@ -98,48 +107,54 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Main</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {mainNav.map((item) => (
-                <SidebarNavItem key={item.to} {...item} />
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>Catalog</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {catalogNav.map((item) => (
-                <SidebarNavItem key={item.to} {...item} />
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>Sales</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {salesNav.map((item) => (
-                <SidebarNavItem key={item.to} {...item} />
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>System</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {systemNav
-                .filter((item) => isAdmin || item.to !== "/users")
-                .map((item) => (
+        {mainItems.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Main</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {mainItems.map((item) => (
                   <SidebarNavItem key={item.to} {...item} />
                 ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+        {catalogItems.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Catalog</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {catalogItems.map((item) => (
+                  <SidebarNavItem key={item.to} {...item} />
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+        {salesItems.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Sales</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {salesItems.map((item) => (
+                  <SidebarNavItem key={item.to} {...item} />
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+        {systemItems.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>System</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {systemItems.map((item) => (
+                  <SidebarNavItem key={item.to} {...item} />
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>

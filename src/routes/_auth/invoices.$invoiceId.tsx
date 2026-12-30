@@ -25,6 +25,7 @@ import { InvoicePrint } from "@/components/invoice-print"
 import type { PrintPaper } from "@/components/invoice-print"
 import { InvoicePreviewDialog } from "@/components/invoice-preview-dialog"
 import { useAuth } from "@/store/auth"
+import { isStaff } from "@/lib/roles"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -207,7 +208,9 @@ function InvoiceDetailPage() {
 
   const canEdit = invoice?.status === "DRAFT"
   const canConfirm = invoice?.status === "DRAFT"
-  const canCancel = invoice?.status === "DRAFT" || invoice?.status === "CONFIRMED"
+  const canCancel =
+    !isStaff(currentUser?.role) &&
+    (invoice?.status === "DRAFT" || invoice?.status === "CONFIRMED")
   const canDelete = invoice?.status === "DRAFT" && isAdmin
   const canAddPayment =
     invoice?.status === "CONFIRMED" && (invoice?.balance ?? 0) > 0

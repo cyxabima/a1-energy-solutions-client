@@ -15,6 +15,7 @@ import { useCategories } from "@/store/categories"
 import { useBrands } from "@/store/brands"
 import { useUnits } from "@/store/units"
 import { useAuth } from "@/store/auth"
+import { isStaff } from "@/lib/roles"
 import type { Product } from "@/services/product"
 import { getUsers } from "@/services/user"
 import type { User } from "@/services/user"
@@ -62,6 +63,7 @@ function ProductsPage() {
   const { user: currentUser } = useAuth()
   const isAdmin = currentUser?.role === "ADMIN"
   const isOwner = currentUser?.role === "OWNER"
+  const staff = isStaff(currentUser?.role)
 
   const [search, setSearch] = useState("")
   const [filterCategory, setFilterCategory] = useState("")
@@ -288,13 +290,15 @@ function ProductsPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => openEdit(product)}
-                      >
-                        <IconPencil />
-                      </Button>
+                      {!staff && (
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          onClick={() => openEdit(product)}
+                        >
+                          <IconPencil />
+                        </Button>
+                      )}
                       <AlertDialog
                         open={deleteTarget?._id === product._id}
                         onOpenChange={(open) => {

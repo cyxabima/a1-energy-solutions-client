@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useAuth } from "@/store/auth"
+import { defaultRouteForRole } from "@/lib/roles"
 import { toast } from "sonner"
 
 export const Route = createFileRoute("/_guest/login")({
@@ -22,7 +23,7 @@ function LoginComponent() {
     try {
       await login(email, password)
       toast.success("Logged in successfully")
-      navigate({ to: "/dashboard" })
+      navigate({ to: defaultRouteForRole(useAuth.getState().user?.role) })
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Login failed"
       toast.error(message)

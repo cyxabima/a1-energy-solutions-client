@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { useAuth } from "@/store/auth"
+import { defaultRouteForRole } from "@/lib/roles"
 import { useFullscreen } from "@/hooks/use-fullscreen"
 import { IconMaximize, IconMinimize, IconUser } from "@tabler/icons-react"
 
@@ -65,7 +66,7 @@ export function AppHeader() {
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink render={<Link to="/dashboard" />}>
+            <BreadcrumbLink render={<Link to={defaultRouteForRole(user?.role)} />}>
               Home
             </BreadcrumbLink>
           </BreadcrumbItem>
