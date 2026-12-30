@@ -78,8 +78,8 @@ function ProductFormInner({
   const [attrsLoading, setAttrsLoading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const fetchingRef = useRef<string | null>(null)
-  const [categoryInput, setCategoryInput] = useState("")
-  const [brandInput, setBrandInput] = useState("")
+  const [categorySearch, setCategorySearch] = useState<string | null>(null)
+  const [brandSearch, setBrandSearch] = useState<string | null>(null)
 
   useEffect(() => {
     fetchCategories().catch(() => {})
@@ -100,16 +100,6 @@ function ProductFormInner({
   }, [fetchCategories, fetchBrands, fetchUnits, isAdmin])
 
   const categoryLabels = useMemo(() => buildCategoryLabels(flatCategories), [flatCategories])
-
-  useEffect(() => {
-    const selected = flatCategories.find((c) => c._id === categoryId)
-    if (selected) setCategoryInput(categoryLabels.get(selected._id) ?? selected.name)
-  }, [categoryId, flatCategories, categoryLabels])
-
-  useEffect(() => {
-    const selected = brands.find((b) => b._id === brandId)
-    if (selected) setBrandInput(selected.name)
-  }, [brandId, brands])
 
   async function loadAttributes(catId: string) {
     if (!catId) {
@@ -152,6 +142,12 @@ function ProductFormInner({
 
   const selectedCategory = flatCategories.find((category) => category._id === categoryId) ?? null
   const selectedBrand = brands.find((brand) => brand._id === brandId) ?? null
+  const categoryInput =
+    categorySearch ??
+    (selectedCategory
+      ? (categoryLabels.get(selectedCategory._id) ?? selectedCategory.name)
+      : "")
+  const brandInput = brandSearch ?? (selectedBrand?.name ?? "")
 
   const filteredCategoryOptions = flatCategories.filter((category) => {
     if (!category.parentId) return false
@@ -266,17 +262,12 @@ function ProductFormInner({
             inputValue={categoryInput}
             onInputValueChange={(value, ctx) => {
               if (ctx.reason === "item-press" || ctx.reason === "none") return
-              setCategoryInput(value)
+              setCategorySearch(value)
             }}
             onValueChange={(value) => {
               const nextCategory = value as Category | null
-              if (!nextCategory) {
-                setCategoryInput("")
-                void handleCategoryChange("")
-                return
-              }
-              setCategoryInput(categoryLabels.get(nextCategory._id) ?? nextCategory.name)
-              void handleCategoryChange(nextCategory._id)
+              setCategorySearch(null)
+              void handleCategoryChange(nextCategory?._id ?? "")
             }}
             filter={null}
             itemToStringLabel={(item) => categoryLabels.get((item as Category)._id) ?? (item as Category).name}
@@ -381,17 +372,12 @@ function ProductFormInner({
             inputValue={brandInput}
             onInputValueChange={(value, ctx) => {
               if (ctx.reason === "item-press" || ctx.reason === "none") return
-              setBrandInput(value)
+              setBrandSearch(value)
             }}
             onValueChange={(value) => {
               const nextBrand = value as { _id: string; name: string } | null
-              if (!nextBrand) {
-                setBrandInput("")
-                setBrandId("")
-                return
-              }
-              setBrandInput(nextBrand.name)
-              setBrandId(nextBrand._id)
+              setBrandSearch(null)
+              setBrandId(nextBrand?._id ?? "")
             }}
             filter={null}
             itemToStringLabel={(item) => (item as { name: string }).name}
