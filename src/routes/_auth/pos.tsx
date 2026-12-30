@@ -186,7 +186,7 @@ function PosPage() {
             : l
         )
       }
-      const suggested = product.latestBatchPrice > 0 ? String(product.latestBatchPrice) : ""
+      const suggested = product.latestSalePrice > 0 ? String(product.latestSalePrice) : ""
       return [
         ...prev,
         {
@@ -358,9 +358,9 @@ function PosPage() {
                             {p.currentStock}
                           </span>
                         </span>
-                        {p.latestBatchPrice > 0 && (
+                        {p.latestSalePrice > 0 && (
                           <span className="text-xs text-muted-foreground">
-                            {formatMoney(p.latestBatchPrice)}
+                            Sale: {formatMoney(p.latestSalePrice)}
                           </span>
                         )}
                         <Button

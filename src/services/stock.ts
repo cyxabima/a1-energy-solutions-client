@@ -67,6 +67,7 @@ export interface StockSummaryItem {
   currentStock: number
   totalValue: number
   latestBatchPrice: number
+  latestSalePrice: number
 }
 
 export interface StockSummaryParams {

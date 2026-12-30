@@ -148,7 +148,8 @@ export function StockMovementForm({
 
   const qty = Number(quantity) || 0
   const showBuyingPrice = type === "IN" || (type === "ADJUSTMENT" && qty > 0)
-  const showSalePrice = type === "OUT"
+  const showSalePrice =
+    type === "IN" || type === "OUT" || (type === "ADJUSTMENT" && qty > 0)
   const showToOwner = type === "TRANSFER"
 
   const canSubmit =
