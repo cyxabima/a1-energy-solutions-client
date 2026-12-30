@@ -35,8 +35,8 @@ interface CategoriesState {
   toggleExpand: (id: string) => void
   expandAll: () => void
   collapseAll: () => void
-  createCategory: (data: { name: string; parentId?: string | null }) => Promise<void>
-  updateCategory: (id: string, data: { name?: string; parentId?: string | null }) => Promise<void>
+  createCategory: (data: { name: string; parentId?: string }) => Promise<void>
+  updateCategory: (id: string, data: { name?: string }) => Promise<void>
   deleteCategory: (id: string) => Promise<void>
   fetchInheritedAttributes: (categoryId: string) => Promise<void>
   updateAttributes: (categoryId: string, attributes: categoryApi.CategoryAttribute[]) => Promise<void>

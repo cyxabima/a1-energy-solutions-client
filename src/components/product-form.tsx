@@ -23,6 +23,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox"
 
 function buildProductNamePreview(
   brandName: string,
@@ -69,6 +77,8 @@ function ProductFormInner({
   const [attrsLoading, setAttrsLoading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const fetchingRef = useRef<string | null>(null)
+  const [categoryInput, setCategoryInput] = useState("")
+  const [brandInput, setBrandInput] = useState("")
 
   useEffect(() => {
     fetchCategories().catch(() => {})
@@ -87,6 +97,16 @@ function ProductFormInner({
       }).catch(() => {})
     }
   }, [fetchCategories, fetchBrands, fetchUnits, isAdmin])
+
+  useEffect(() => {
+    const selected = flatCategories.find((c) => c._id === categoryId)
+    if (selected) setCategoryInput(selected.path ?? selected.name)
+  }, [categoryId, flatCategories])
+
+  useEffect(() => {
+    const selected = brands.find((b) => b._id === brandId)
+    if (selected) setBrandInput(selected.name)
+  }, [brandId, brands])
 
   async function loadAttributes(catId: string) {
     if (!catId) {
@@ -126,6 +146,25 @@ function ProductFormInner({
     setCategoryId(newCategoryId)
     await loadAttributes(newCategoryId)
   }
+
+  const selectedCategory = flatCategories.find((category) => category._id === categoryId) ?? null
+  const selectedBrand = brands.find((brand) => brand._id === brandId) ?? null
+
+  const filteredCategoryOptions = flatCategories.filter((category) => {
+    if (!category.parentId) return false
+    if (categoryId && category._id === categoryId) return true
+    const q = categoryInput.trim().toLowerCase()
+    if (!q) return true
+    const haystack = `${category.name} ${category.path ?? ""}`.toLowerCase()
+    return haystack.includes(q)
+  })
+
+  const filteredBrandOptions = brands.filter((brand) => {
+    if (brandId && brand._id === brandId) return true
+    const q = brandInput.trim().toLowerCase()
+    if (!q) return true
+    return brand.name.toLowerCase().includes(q)
+  })
 
   /* eslint-disable react-hooks/exhaustive-deps -- mount-only; component is keyed */
   useEffect(() => {
@@ -192,8 +231,8 @@ function ProductFormInner({
     .filter((a) => a.required)
     .every((a) => (attributeValues[a.name] ?? "").trim() !== "")
 
-  const selectedBrandName = brands.find((brand) => brand._id === brandId)?.name ?? ""
-  const selectedCategoryName = flatCategories.find((category) => category._id === categoryId)?.name ?? ""
+  const selectedBrandName = selectedBrand?.name ?? ""
+  const selectedCategoryName = selectedCategory?.name ?? ""
   const namePreview = buildProductNamePreview(
     selectedBrandName,
     selectedCategoryName,
@@ -218,19 +257,42 @@ function ProductFormInner({
       <div className="flex flex-col gap-4 py-4 max-h-[70vh] overflow-y-auto">
         <div className="flex flex-col gap-2">
           <Label htmlFor="product-category">Category *</Label>
-          <select
-            id="product-category"
-            value={categoryId}
-            onChange={(e) => handleCategoryChange(e.target.value)}
-            className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          <Combobox
+            items={filteredCategoryOptions}
+            value={selectedCategory}
+            inputValue={categoryInput}
+            onInputValueChange={(value, ctx) => {
+              if (ctx.reason === "item-press") return
+              setCategoryInput(value)
+              if (categoryId) void handleCategoryChange("")
+            }}
+            onValueChange={(value) => {
+              const nextCategory = value as { _id: string; name: string; path?: string } | null
+              if (!nextCategory) {
+                setCategoryInput("")
+                void handleCategoryChange("")
+                return
+              }
+              setCategoryInput(nextCategory.path ?? nextCategory.name)
+              void handleCategoryChange(nextCategory._id)
+            }}
+            filter={null}
+            itemToStringLabel={(item) => `${(item as { name: string; path?: string }).name} ${(item as { path?: string }).path ?? ""}`}
+            itemToStringValue={(item) => (item as { _id: string })._id}
           >
-            <option value="">Select category</option>
-            {flatCategories.map((c) => (
-              <option key={c._id} value={c._id}>
-                {c.path}
-              </option>
-            ))}
-          </select>
+            <ComboboxInput id="product-category" placeholder="Search category..." showClear={!!categoryId || !!categoryInput} />
+            <ComboboxContent>
+              <ComboboxEmpty>No categories found.</ComboboxEmpty>
+              <ComboboxList>
+                {(category) => (
+                  <ComboboxItem key={(category as { _id: string })._id} value={category}>
+                    <span className="truncate">{(category as { path?: string; name: string }).path ?? (category as { name: string }).name}</span>
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+          <p className="text-xs text-muted-foreground">Root categories are not selectable for products.</p>
         </div>
 
         {categoryId && (
@@ -311,19 +373,41 @@ function ProductFormInner({
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="product-brand">Brand *</Label>
-          <select
-            id="product-brand"
-            value={brandId}
-            onChange={(e) => setBrandId(e.target.value)}
-            className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          <Combobox
+            items={filteredBrandOptions}
+            value={selectedBrand}
+            inputValue={brandInput}
+            onInputValueChange={(value, ctx) => {
+              if (ctx.reason === "item-press") return
+              setBrandInput(value)
+              if (brandId) setBrandId("")
+            }}
+            onValueChange={(value) => {
+              const nextBrand = value as { _id: string; name: string } | null
+              if (!nextBrand) {
+                setBrandInput("")
+                setBrandId("")
+                return
+              }
+              setBrandInput(nextBrand.name)
+              setBrandId(nextBrand._id)
+            }}
+            filter={null}
+            itemToStringLabel={(item) => (item as { name: string }).name}
+            itemToStringValue={(item) => (item as { _id: string })._id}
           >
-            <option value="">Select brand</option>
-            {brands.map((b) => (
-              <option key={b._id} value={b._id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
+            <ComboboxInput id="product-brand" placeholder="Search brand..." showClear={!!brandId || !!brandInput} />
+            <ComboboxContent>
+              <ComboboxEmpty>No brands found.</ComboboxEmpty>
+              <ComboboxList>
+                {(brand) => (
+                  <ComboboxItem key={(brand as { _id: string })._id} value={brand}>
+                    {(brand as { name: string }).name}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
         </div>
 
         <div className="flex flex-col gap-2">
