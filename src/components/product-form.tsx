@@ -192,10 +192,12 @@ function ProductFormInner({
     if (!categoryId || !brandId || !unitId) return
     if (isAdmin && !ownerId) return
 
-    const attributes = categoryAttributes.map((attr) => ({
-      name: attr.name,
-      value: attributeValues[attr.name] ?? "",
-    }))
+    const attributes = categoryAttributes
+      .map((attr) => ({
+        name: attr.name,
+        value: (attributeValues[attr.name] ?? "").trim(),
+      }))
+      .filter((attr) => attr.value !== "")
 
     setIsSubmitting(true)
     try {
